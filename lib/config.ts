@@ -1,7 +1,7 @@
 // Update this with the store's real WhatsApp number in international format
 // (country code, no +, no spaces, no leading 0). Example for Pakistan: 923001234567
 export const WHATSAPP_NUMBER = '923015566104'
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://your-site.vercel.app').replace(/\/$/, '')
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://libaas-lane.vercel.app').replace(/\/$/, '')
 export const SITE_NAME = 'Libaas Lane'
 export const SITE_TAGLINE = 'Fashion Store'
 
