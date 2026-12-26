@@ -53,7 +53,7 @@ export default function ContactPage() {
             <h3 className="font-display text-lg text-espresso-700 mb-2">Follow Along</h3>
             <div className="flex gap-4 text-sm text-ink/70">
               <a href={CONTACT.instagram} className="hover:text-espresso-700">Instagram</a>
-              <a href={CONTACT.facebook} className="hover:text-espresso-700">Facebook</a>
+              <a href={CONTACT.facebook} className="hover:text-espresso-700">Tiktok</a>
             </div>
           </div>
         </div>

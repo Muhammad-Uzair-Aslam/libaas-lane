@@ -2,12 +2,13 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useCart } from './CartContext'
 import { SITE_NAME } from '@/lib/config'
 
+// If you changed your menu links earlier, keep your own list here.
 const NAV_LINKS = [
-  { href: '/', label:'Home'},
+  { href: '/', label: 'Home' },
   { href: '/products?category=new-arrivals', label: 'New Arrivals' },
   { href: '/products?category=winter-collection', label: 'Winter Collection' },
   { href: '/products', label: 'All Products' },
@@ -17,24 +18,40 @@ const NAV_LINKS = [
 export default function Navbar() {
   const { totalItems, openCart } = useCart()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   return (
-    <header className="sticky top-0 z-40 border-b hairline bg-cream/95 backdrop-blur">
-      <div className="container-x flex h-20 items-center justify-between gap-4">
+    <header
+      className={`sticky top-0 z-40 border-b transition-all duration-300 ${
+        scrolled
+          ? 'border-transparent bg-cream/90 shadow-[0_8px_30px_-14px_rgba(48,31,25,0.35)] backdrop-blur-md'
+          : 'hairline bg-cream/95 backdrop-blur'
+      }`}
+    >
+      <div
+        className={`container-x flex items-center justify-between gap-4 transition-all duration-300 ${
+          scrolled ? 'h-16' : 'h-20'
+        }`}
+      >
         <Link href="/" className="flex items-center gap-3 shrink-0" onClick={() => setMenuOpen(false)}>
           <Image
             src="/logo.jpg"
             alt={`${SITE_NAME} logo`}
             width={52}
             height={52}
-            className="h-12 w-12 object-contain"
+            className={`object-contain transition-all duration-300 ${scrolled ? 'h-10 w-10' : 'h-12 w-12'}`}
             priority
           />
           <span className="hidden sm:flex flex-col leading-none">
             <span className="font-display text-xl text-espresso-700">{SITE_NAME}</span>
-            <span className="text-[10px] tracking-widest2 text-espresso-500 mt-1">
-              FASHION STORE
-            </span>
+            <span className="text-[10px] tracking-widest2 text-espresso-500 mt-1">FASHION STORE</span>
           </span>
         </Link>
 
@@ -43,9 +60,10 @@ export default function Navbar() {
             <Link
               key={link.label}
               href={link.href}
-              className="text-[15px] text-ink/80 hover:text-espresso-700 transition-colors"
+              className="group relative py-1 text-[15px] text-ink/80 transition-colors hover:text-espresso-700"
             >
               {link.label}
+              <span className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-espresso-700 transition-transform duration-300 group-hover:scale-x-100" />
             </Link>
           ))}
         </nav>

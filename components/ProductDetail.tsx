@@ -6,9 +6,9 @@ import ProductImage from './ProductImage'
 import ProductCard from './ProductCard'
 import { Product, CATEGORY_LABELS } from '@/lib/products'
 import { useCart } from './CartContext'
+import Reveal from './Reveal'
 
 export default function ProductDetail({ product, related }: { product: Product; related: Product[] }) {
-  const [selectedSize, setSelectedSize] = useState(product.sizes[0])
   const [selectedColor, setSelectedColor] = useState(product.colors[0]?.name || '')
   const [quantity, setQuantity] = useState(1)
   const [justAdded, setJustAdded] = useState(false)
@@ -16,9 +16,9 @@ export default function ProductDetail({ product, related }: { product: Product; 
 
   const outOfStock = product.stock === 0
 
-
   const handleAddToCart = () => {
-    addItem(product, selectedSize, selectedColor, quantity)
+    // Size is no longer chosen by the customer, so it is stored as empty.
+    addItem(product, '', selectedColor, quantity)
     setJustAdded(true)
     setTimeout(() => setJustAdded(false), 2000)
   }
@@ -43,8 +43,9 @@ export default function ProductDetail({ product, related }: { product: Product; 
       </nav>
 
       <div className="grid md:grid-cols-2 gap-10 lg:gap-16">
-        <div className="grid grid-cols-4 gap-3 md:sticky md:top-28 self-start">
-          <div className="col-span-4 aspect-[3/4] rounded-xl overflow-hidden">
+        <div className="md:sticky md:top-28 self-start">
+          <Reveal direction="right">
+          <div className="aspect-[3/4] rounded-xl overflow-hidden shadow-lg shadow-espresso-900/10">
             <ProductImage
               swatch={product.swatch}
               imageUrl={product.images?.[0]}
@@ -52,18 +53,10 @@ export default function ProductDetail({ product, related }: { product: Product; 
               className="h-full w-full"
             />
           </div>
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="aspect-square rounded-lg overflow-hidden">
-              <ProductImage
-                swatch={i === 1 ? [product.swatch[1], product.swatch[0]] : product.swatch}
-                imageUrl={product.images?.[i + 1]}
-                alt={product.name}
-                className="h-full w-full opacity-90"
-              />
-            </div>
-          ))}
+          </Reveal>
         </div>
 
+        <Reveal direction="left" delay={120}>
         <div>
           <p className="text-xs tracking-widest2 text-espresso-500">
             {CATEGORY_LABELS[product.category]}
@@ -102,44 +95,37 @@ export default function ProductDetail({ product, related }: { product: Product; 
             ))}
           </div>
 
-          <div className="mt-8">
-            <h3 className="text-sm font-medium text-ink mb-3">
-              Colour: <span className="text-ink/60 font-normal">{selectedColor}</span>
-            </h3>
-            <div className="flex gap-3">
-              {product.colors.map((color) => (
-                <button
-                  key={color.name}
-                  onClick={() => setSelectedColor(color.name)}
-                  aria-label={color.name}
-                  aria-pressed={selectedColor === color.name}
-                  className={`h-9 w-9 rounded-full border-2 transition-all ${
-                    selectedColor === color.name ? 'border-espresso-700 scale-110' : 'border-transparent'
-                  }`}
-                  style={{ backgroundColor: color.hex }}
-                />
-              ))}
+          {product.colors.length > 0 && (
+            <div className="mt-8">
+              <h3 className="mb-3 text-sm font-medium text-ink">
+                {product.colors.length > 1 ? 'Available Colours' : 'Colour'}
+                <span className="font-normal text-ink/60"> — {selectedColor}</span>
+              </h3>
+              <div className="flex flex-wrap gap-2.5">
+                {product.colors.map((color) => {
+                  const active = selectedColor === color.name
+                  return (
+                    <button
+                      key={color.name}
+                      onClick={() => setSelectedColor(color.name)}
+                      aria-pressed={active}
+                      className={`flex items-center gap-2.5 rounded-full border py-1.5 pl-1.5 pr-4 text-sm transition-all ${
+                        active
+                          ? 'border-espresso-700 bg-espresso-50 text-espresso-800'
+                          : 'hairline text-ink/70 hover:border-espresso-400'
+                      }`}
+                    >
+                      <span
+                        className="h-7 w-7 rounded-full border border-ink/10"
+                        style={{ backgroundColor: color.hex }}
+                      />
+                      {color.name}
+                    </button>
+                  )
+                })}
+              </div>
             </div>
-          </div>
-
-          <div className="mt-6">
-            <h3 className="text-sm font-medium text-ink mb-3">Size: {selectedSize}</h3>
-            <div className="flex flex-wrap gap-2">
-              {product.sizes.map((size) => (
-                <button
-                  key={size}
-                  onClick={() => setSelectedSize(size)}
-                  className={`h-11 min-w-11 px-3 rounded-full border text-sm transition-colors ${
-                    selectedSize === size
-                      ? 'bg-espresso-700 border-espresso-700 text-cream'
-                      : 'hairline text-ink/70 hover:border-espresso-400'
-                  }`}
-                >
-                  {size}
-                </button>
-              ))}
-            </div>
-          </div>
+          )}
 
           <div className="mt-8 flex items-center gap-4">
             <div className="flex items-center border hairline rounded-full">
@@ -188,16 +174,20 @@ export default function ProductDetail({ product, related }: { product: Product; 
                   <span>{d}</span>
                 </li>
               ))}
-              <li className="flex gap-2">
-                <span className="text-espresso-500">—</span>
-                <span>Fabric: {product.fabric}</span>
-              </li>
+              {product.fabric && (
+                <li className="flex gap-2">
+                  <span className="text-espresso-500">—</span>
+                  <span>Fabric: {product.fabric}</span>
+                </li>
+              )}
             </ul>
           </div>
         </div>
+        </Reveal>
       </div>
 
       {related.length > 0 && (
+        <Reveal>
         <section className="mt-20">
           <h2 className="font-display text-2xl md:text-3xl text-espresso-800 mb-8">You May Also Like</h2>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 md:gap-7">
@@ -206,6 +196,7 @@ export default function ProductDetail({ product, related }: { product: Product; 
             ))}
           </div>
         </section>
+        </Reveal>
       )}
     </main>
   )

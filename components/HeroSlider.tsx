@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import { splashPending } from './IntroSplash'
 
 type Slide = {
   categoryKey: string
@@ -28,7 +29,7 @@ const SLIDES: Slide[] = [
     categoryKey: 'winter-collection',
     eyebrow: 'LIMITED TIME',
     title: 'The Winter Collection has landed.',
-    description: 'Lightweight lawn and cotton, printed in warm-weather colours that breathe.',
+    description: 'Warm fabrics and rich colours, cut for the cooler months without losing shape.',
     ctaLabel: 'Shop Winter Collection',
     ctaHref: '/products?category=winter-collection',
     swatch: ['#a9c6b8', '#fbf8f4'],
@@ -76,6 +77,14 @@ export default function HeroSlider({ images = {} }: { images?: Record<string, st
       >
         {SLIDES.map((slide, i) => {
           const photoUrl = images[slide.categoryKey]
+          const isActive = active === i
+          // On a fresh visit, wait for the logo splash to finish before the
+          // first slide's text animates in.
+          const base = splashPending() ? 1300 : 0
+          const anim = (extra: number) =>
+            isActive
+              ? { className: 'anim-fade-up', style: { animationDelay: `${base + extra}ms` } }
+              : { className: '', style: undefined }
           return (
             <div
               key={slide.title}
@@ -84,22 +93,36 @@ export default function HeroSlider({ images = {} }: { images?: Record<string, st
             >
               <div className="container-x py-16 md:py-24 grid md:grid-cols-2 gap-12 items-center">
                 <div>
-                  <p className="text-xs tracking-widest2 text-espresso-500">{slide.eyebrow}</p>
-                  <h1 className="font-display text-4xl md:text-5xl lg:text-6xl leading-[1.08] text-espresso-800 mt-4">
+                  <p
+                    className={`text-xs tracking-widest2 text-espresso-500 ${anim(0).className}`}
+                    style={anim(0).style}
+                  >
+                    {slide.eyebrow}
+                  </p>
+                  <h1
+                    className={`font-display text-4xl md:text-5xl lg:text-6xl leading-[1.08] text-espresso-800 mt-4 ${anim(120).className}`}
+                    style={anim(120).style}
+                  >
                     {slide.title}
                   </h1>
-                  <p className="mt-6 text-ink/70 max-w-md text-[15px] leading-relaxed">
+                  <p
+                    className={`mt-6 text-ink/70 max-w-md text-[15px] leading-relaxed ${anim(260).className}`}
+                    style={anim(260).style}
+                  >
                     {slide.description}
                   </p>
-                  <div className="mt-8">
+                  <div className={`mt-8 ${anim(400).className}`} style={anim(400).style}>
                     <Link href={slide.ctaHref} className="btn-primary inline-flex px-7 py-3.5 text-sm">
                       {slide.ctaLabel}
                     </Link>
                   </div>
                 </div>
-                <div className="relative flex justify-center">
+                <div
+                  className={`relative flex justify-center ${isActive ? 'anim-hero-image' : ''}`}
+                  style={isActive ? { animationDelay: `${base + 150}ms` } : undefined}
+                >
                   {photoUrl ? (
-                    <div className="aspect-[4/5] w-full max-w-sm rounded-2xl overflow-hidden">
+                    <div className="aspect-[4/5] w-full max-w-sm rounded-2xl overflow-hidden shadow-xl shadow-espresso-900/10">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={photoUrl}

@@ -5,7 +5,6 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import ProductCard from './ProductCard'
 import { CATEGORY_LABELS, getAllTags, Product } from '@/lib/products'
 
-const SIZES: Product['sizes'][number][] = ['S', 'M', 'L', 'XL', 'XXL']
 const CATEGORIES = Object.entries(CATEGORY_LABELS) as [Product['category'], string][]
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'name-asc'
@@ -15,10 +14,16 @@ export default function ProductsExplorer({ products }: { products: Product[] }) 
   const searchParams = useSearchParams()
   const allTags = useMemo(() => getAllTags(products), [products])
 
+  // The price slider always ends at the most expensive product (rounded up),
+  // so no product is ever hidden by a fixed limit.
+  const priceCeiling = useMemo(() => {
+    const highest = products.reduce((max, p) => Math.max(max, p.price), 0)
+    return Math.max(1000, Math.ceil(highest / 500) * 500)
+  }, [products])
+
   const activeCategory = searchParams.get('category') || ''
   const [selectedTags, setSelectedTags] = useState<string[]>([])
-  const [selectedSizes, setSelectedSizes] = useState<string[]>([])
-  const [maxPrice, setMaxPrice] = useState(16000)
+  const [maxPrice, setMaxPrice] = useState(priceCeiling)
   const [sort, setSort] = useState<SortOption>('featured')
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -34,14 +39,9 @@ export default function ProductsExplorer({ products }: { products: Product[] }) 
     setSelectedTags((prev) => (prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]))
   }
 
-  const toggleSize = (size: string) => {
-    setSelectedSizes((prev) => (prev.includes(size) ? prev.filter((s) => s !== size) : [...prev, size]))
-  }
-
   const clearFilters = () => {
     setSelectedTags([])
-    setSelectedSizes([])
-    setMaxPrice(16000)
+    setMaxPrice(priceCeiling)
     setQuery('')
     setCategory('')
   }
@@ -50,7 +50,6 @@ export default function ProductsExplorer({ products }: { products: Product[] }) 
     let list = products.filter((p) => {
       if (activeCategory && p.category !== activeCategory) return false
       if (selectedTags.length && !selectedTags.every((t) => p.tags.includes(t))) return false
-      if (selectedSizes.length && !selectedSizes.some((s) => p.sizes.includes(s as any))) return false
       if (p.price > maxPrice) return false
       if (query && !p.name.toLowerCase().includes(query.toLowerCase())) return false
       return true
@@ -70,10 +69,9 @@ export default function ProductsExplorer({ products }: { products: Product[] }) 
         list = [...list].sort((a, b) => Number(!!b.featured) - Number(!!a.featured))
     }
     return list
-  }, [activeCategory, selectedTags, selectedSizes, maxPrice, sort, query])
+  }, [products, activeCategory, selectedTags, maxPrice, sort, query])
 
-  const activeFilterCount =
-    selectedTags.length + selectedSizes.length + (maxPrice < 16000 ? 1 : 0) + (query ? 1 : 0)
+  const activeFilterCount = selectedTags.length + (maxPrice < priceCeiling ? 1 : 0) + (query ? 1 : 0)
 
   const FilterPanel = (
     <div className="space-y-8">
@@ -113,32 +111,13 @@ export default function ProductsExplorer({ products }: { products: Product[] }) 
       </div>
 
       <div>
-        <h3 className="font-display text-sm text-espresso-700 mb-3">Size</h3>
-        <div className="flex flex-wrap gap-2">
-          {SIZES.map((size) => (
-            <button
-              key={size}
-              onClick={() => toggleSize(size)}
-              className={`h-9 min-w-9 px-2 rounded-full border text-xs transition-colors ${
-                selectedSizes.includes(size)
-                  ? 'bg-espresso-700 border-espresso-700 text-cream'
-                  : 'hairline text-ink/70 hover:border-espresso-400'
-              }`}
-            >
-              {size}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div>
         <h3 className="font-display text-sm text-espresso-700 mb-3">
           Max Price: Rs. {maxPrice.toLocaleString()}
         </h3>
         <input
           type="range"
-          min={2500}
-          max={16000}
+          min={500}
+          max={priceCeiling}
           step={500}
           value={maxPrice}
           onChange={(e) => setMaxPrice(Number(e.target.value))}
@@ -146,24 +125,26 @@ export default function ProductsExplorer({ products }: { products: Product[] }) 
         />
       </div>
 
-      <div>
-        <h3 className="font-display text-sm text-espresso-700 mb-3">Tags</h3>
-        <div className="flex flex-wrap gap-2">
-          {allTags.map((tag) => (
-            <button
-              key={tag}
-              onClick={() => toggleTag(tag)}
-              className={`px-3 py-1.5 rounded-full text-xs border transition-colors ${
-                selectedTags.includes(tag)
-                  ? 'bg-espresso-700 border-espresso-700 text-cream'
-                  : 'hairline text-ink/70 hover:border-espresso-400'
-              }`}
-            >
-              #{tag}
-            </button>
-          ))}
+      {allTags.length > 0 && (
+        <div>
+          <h3 className="font-display text-sm text-espresso-700 mb-3">Tags</h3>
+          <div className="flex flex-wrap gap-2">
+            {allTags.map((tag) => (
+              <button
+                key={tag}
+                onClick={() => toggleTag(tag)}
+                className={`px-3 py-1.5 rounded-full text-xs border transition-colors ${
+                  selectedTags.includes(tag)
+                    ? 'bg-espresso-700 border-espresso-700 text-cream'
+                    : 'hairline text-ink/70 hover:border-espresso-400'
+                }`}
+              >
+                #{tag}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {activeFilterCount > 0 && (
         <button onClick={clearFilters} className="text-sm text-espresso-700 underline underline-offset-2">
@@ -178,7 +159,7 @@ export default function ProductsExplorer({ products }: { products: Product[] }) 
       <div className="mb-8">
         <p className="text-xs tracking-widest2 text-espresso-500">SHOP THE COLLECTION</p>
         <h1 className="font-display text-3xl md:text-4xl text-espresso-800 mt-2">
-          {activeCategory ? CATEGORY_LABELS[activeCategory as Product['category']] : 'All Products'}
+          {CATEGORY_LABELS[activeCategory as Product['category']] || 'All Products'}
         </h1>
       </div>
 
@@ -245,8 +226,8 @@ export default function ProductsExplorer({ products }: { products: Product[] }) 
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 gap-5 md:gap-7">
-              {filtered.map((p) => (
-                <ProductCard key={p.id} product={p} />
+              {filtered.map((p, i) => (
+                <ProductCard key={p.id} product={p} index={i} />
               ))}
             </div>
           )}

@@ -1,17 +1,17 @@
 // Update this with the store's real WhatsApp number in international format
 // (country code, no +, no spaces, no leading 0). Example for Pakistan: 923001234567
-export const WHATSAPP_NUMBER = '923015566104'
+export const WHATSAPP_NUMBER = '+923019894853'
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://libaas-lane.vercel.app').replace(/\/$/, '')
 export const SITE_NAME = 'Libaas Lane'
 export const SITE_TAGLINE = 'Fashion Store'
 
 export const CONTACT = {
   address: 'Warburtan, Pakistan',
-  phone: '+92 301 5566104',
-  email: 'hello@libaaslane.com',
+  phone: '+923019894853',
+  email: 'salihabatool074@gmail.com',
   hours: '24/7',
-  instagram: 'https://instagram.com/libaaslane',
-  facebook: 'https://facebook.com/libaaslane',
+  instagram: 'https://www.instagram.com/libaaslane174?knvt=MTM3NjN5bzVuN2l2OA==',
+  facebook: 'https://www.tiktok.com/@libaas.lane?_r=1&_t=ZS-9CW4gY3QMXI',
 }
 
 export function buildWhatsAppOrderMessage(

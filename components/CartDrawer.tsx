@@ -88,7 +88,7 @@ export default function CartDrawer() {
                       </button>
                     </div>
                     <p className="text-xs text-ink/50 mt-1">
-                      Size {item.size} · {item.color}
+                      {item.color}
                     </p>
                     <div className="flex items-center justify-between mt-3">
                       <div className="flex items-center border hairline rounded-full">
